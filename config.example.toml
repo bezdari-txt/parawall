@@ -1,0 +1,48 @@
+# parawall configuration
+# Copy to ~/.config/parawall/config.toml and adjust to taste.
+# Every key is optional except `image` (unless you pass the image on the command line).
+# Reload without restarting:  pkill -HUP -x parawall
+
+# Wallpaper to display (JPG or PNG). "~" is expanded.
+image = "~/Pictures/wallpaper.jpg"
+
+# --- Motion ----------------------------------------------------------------------------
+
+# Maximum offset per side, as a fraction of the screen (0.03 = 3%, ~58 px on 1920 px).
+# The image is scaled up by this margin, so its edges never become visible. Range: 0 - 0.25
+shift = 0.03
+
+# true: the image moves away from the cursor (classic parallax). false: it follows the cursor.
+invert = true
+
+# Spring stiffness. Higher = the image catches up with the cursor faster.
+stiffness = 40.0
+
+# Damping ratio. 1.0 = no overshoot, lower values add a slight wobble (try 0.6).
+damping = 0.9
+
+# Seconds without cursor movement before the image glides back to the center. 0 = never.
+idle_return = 1.5
+
+# Cursor movement smaller than this (in pixels) is ignored, so hand/mouse jitter
+# doesn't keep the GPU busy. 0 = react to every pixel.
+deadzone = 3
+
+# --- When to animate ---------------------------------------------------------------------
+
+# true: parallax only runs on an empty workspace; with windows open it sleeps (0% CPU/GPU).
+only_empty_desktop = true
+
+# What happens when a window appears: "smooth" glides back to the center, "snap" jumps.
+center_on_window = "smooth"
+
+# --- Performance -------------------------------------------------------------------------
+
+# Frame rate cap while animating. Set it to your refresh rate, or lower (e.g. 60/90)
+# to roughly halve GPU usage with little visible difference.
+max_fps = 144
+
+# How often the cursor position is read from Hyprland (per second)
+# while animating and while idle.
+poll_hz = 120
+idle_poll_hz = 20

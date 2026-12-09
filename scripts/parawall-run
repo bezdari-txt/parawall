@@ -1,0 +1,38 @@
+#!/bin/sh
+# parawall-run: starts parawall with logging and an optional fallback wallpaper daemon.
+#
+# Environment:
+#   PARAWALL_FALLBACK  command to run if parawall exits (e.g. "hyprpaper" or "swaybg -i ~/bg.jpg").
+#                      Default: "hyprpaper" if it is installed. Set to "none" to disable.
+#   PARAWALL_LOG       log file. Default: $XDG_STATE_HOME/parawall/parawall.log
+#
+# Any arguments are passed through to parawall.
+
+STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/parawall"
+LOG="${PARAWALL_LOG:-$STATE_DIR/parawall.log}"
+mkdir -p "$(dirname "$LOG")"
+
+if [ -z "${PARAWALL_FALLBACK+x}" ]; then
+    if command -v hyprpaper >/dev/null 2>&1; then
+        PARAWALL_FALLBACK="hyprpaper"
+    else
+        PARAWALL_FALLBACK="none"
+    fi
+fi
+FALLBACK_NAME="${PARAWALL_FALLBACK%% *}"
+
+# Don't run two wallpaper daemons at once.
+if [ "$PARAWALL_FALLBACK" != "none" ]; then
+    pkill -u "$(id -u)" -x "$FALLBACK_NAME" 2>/dev/null
+fi
+
+parawall "$@" >>"$LOG" 2>&1
+rc=$?
+echo "$(date '+%F %T') parawall exited with code $rc" >>"$LOG"
+
+if [ "$PARAWALL_FALLBACK" != "none" ]; then
+    echo "$(date '+%F %T') starting fallback: $PARAWALL_FALLBACK" >>"$LOG"
+    pgrep -u "$(id -u)" -x "$FALLBACK_NAME" >/dev/null ||
+        exec $PARAWALL_FALLBACK >>"$LOG" 2>&1
+fi
+exit "$rc"
