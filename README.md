@@ -170,7 +170,7 @@ With `PARAWALL_DEBUG=1`, parawall prints frames drawn and cursor polls per secon
 
 ### Performance
 
-Measured on an RTX 3050 at 1920×1080, 180 Hz, `poll_hz = 120`:
+Measured on a mid-range NVIDIA GPU at 1080p, `poll_hz = 120`:
 
 | State | CPU | Memory (PSS) |
 |---|---|---|
